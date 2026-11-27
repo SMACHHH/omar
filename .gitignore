@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+/shared/
+/uv.lock
+/pyproject.toml
+/scripts/check_setup.py

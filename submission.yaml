@@ -1,0 +1,141 @@
+schema_version: "2.0"
+course:
+  code: "TBD_ESILV_CONFIRMED_MODULE_CODE"
+  institution: "ESILV"
+  academic_year: "REPLACE_ME_ESILV_CONFIRMED_YEAR"
+
+submission:
+  team_id: "REPLACE_ME"
+  submitted_at_utc: "REPLACE_ME_ISO_8601"
+  repository_tag: "REPLACE_ME_IMMUTABLE_RELEASE_TAG"
+  repository_commit: "REPLACE_ME_FULL_COMMIT_HASH"
+  prior_evidence_tag_or_commit: "REPLACE_ME_FROZEN_SIX_SESSION_EVIDENCE_REVISION"
+  claim_index: "claims_evidence.csv"
+  ai_use_log: "AI_USE_LOG.md"
+  contribution_log: "CONTRIBUTIONS.csv"
+  release_brief: "report/release_brief.md"
+  quick_replay_receipt: "evidence/quick_replay_receipt.json"
+  quick_replay_status: "evidence/quick_replay_status.json"
+  total_claims: 5
+  expected_pair_work_hours: "6-8"
+  actual_pair_work_hours: null
+
+team:
+  - student_id: "REPLACE_ME"
+    name: "Omar Bari"
+    roles: ["experiment_lead", "evidence_steward"]  # alternate per session; record each session in CONTRIBUTIONS.csv
+    contribution_record: "CONTRIBUTIONS.csv"
+  - student_id: "REPLACE_ME"
+    name: "Yassine Smach"
+    roles: ["experiment_lead", "evidence_steward"]  # alternate per session
+    contribution_record: "CONTRIBUTIONS.csv"
+
+environment:
+  operating_system: "Linux x86_64 (reference run 2026-11-27; replace if your final run differs)"
+  python_version: "3.12.3"
+  dependency_manifest: "pyproject.toml"
+  lock_file: "uv.lock"
+  quick_replay_command: "python scripts/quick_replay.py --config configs/replay.yaml"
+  quick_expected_runtime_minutes: "1"
+  hardware:
+    cpu: "Intel Xeon @ 2.10GHz (reference run)"
+    logical_cores: "2"
+    ram_gib: "7"
+    accelerator: "none"
+  paid_or_external_services:
+    used: false
+    details: "none"
+
+replay_policy:
+  command_count: 2
+  command_order: ["forecasting", "reinforcement_learning"]
+  no_new_fitting_training_tuning_selection_or_sweep: true
+  same_data_and_environment_boundaries_as_prior_work: true
+  same_methods_configuration_seeds_and_budgets_as_prior_work: true
+  expected_outputs_are_fresh_for_this_attempt: true
+  deviations_or_failures: "none in replay; both instructor receipts pending (evidence/controlled/README.md)"
+
+randomness:
+  declared_development_seeds: [11, 23, 37, 51, 71]
+  development_seed_configuration_path: "02_labs/TD4_tabular_q_learning/q_table_config.json"
+  hidden_forecast_targets_exported_to_student_repository: false
+  hidden_rl_seed_values_exported_to_student_repository: false
+
+datasets:
+  - dataset_id: "daily_demand"
+    strand: "forecasting"
+    source_url_or_course_id: "course:daily_demand"
+    version_or_retrieved_at: "b275d65b07f447957dd01b2b2e5c0b23a7d96d9ee791b2edacfd4bfcab6e4765"
+    licence_or_access_status: "synthetic_course_data"
+    local_provenance_note: "data/README.md"
+    contains_personal_or_restricted_data: false
+
+environments:
+  - environment_id: "InventoryControlEnv"
+    strand: "reinforcement_learning"
+    package_and_version: "course_shared_code_at_repository_commit"
+    specification_path: "shared/inventory_env.py"
+
+release_claims:
+  forecasting_release:
+    claim_id: "TS-01"
+    source_sessions: ["TD1", "TD2", "TDo1"]
+  rl_policy_release:
+    claim_id: "RL-01"
+    source_sessions: ["TD3", "TD4", "TDo2"]
+  operational_safety_synthesis:
+    claim_id: "OPS-01"
+    source_claim_ids: ["TS-01", "RL-01"]
+  supporting_claim_ids: ["TS-02", "RL-02"]
+
+replays:
+  forecasting:
+    claim_id: "TS-01"
+    entry_point: "scripts/replay_forecast.py"
+    config: "configs/forecast_replay.yaml"
+    data_or_manifest: "shared/datasets/daily_demand_development.csv"
+    prior_evidence: "evidence/development/td2/fold_scores.csv"
+    replay_evidence: "evidence/replay/forecasting/result.json"
+  reinforcement_learning:
+    claim_id: "RL-01"
+    entry_point: "scripts/replay_inventory.py"
+    config: "configs/inventory_replay.yaml"
+    data_or_manifest: "shared/inventory_env.py"
+    prior_evidence: "evidence/development/public_safety.csv"
+    replay_evidence: "evidence/replay/reinforcement_learning/result.json"
+
+controlled_evaluations:
+  forecasting:
+    frozen_artifact: "artifacts/final_forecast.csv"
+    artifact_sha256: "d7211b64455dab2237dfbb1026a8ffb7e11396f4904abdc49400debdbd523529"
+    evidence_id: "PENDING_INSTRUCTOR_RECEIPT"  # TS-01
+    receipt_path: "evidence/controlled/forecast_holdout_receipt.json"
+    hidden_targets_exported: false
+  reinforcement_learning:
+    frozen_artifact: "artifacts/q_table.npy"
+    artifact_sha256: "61cce1915bd5798f53c22529c9dbdca52b38c2c946a5b186e28e2d777f19738e"
+    evidence_id: "PENDING_INSTRUCTOR_RECEIPT"  # RL-01
+    aggregate_path: "evidence/controlled/rl_hidden_evaluation_aggregate.csv"
+    aggregate_sha256_path: "evidence/controlled/rl_hidden_evaluation_aggregate.csv.sha256"
+    receipt_path: "evidence/controlled/rl_hidden_evaluation_receipt.yaml"
+    receipt_sha256_path: "evidence/controlled/rl_hidden_evaluation_receipt.yaml.sha256"
+    hidden_seed_values_exported: false
+
+ai_use:
+  used: true
+  tools: ["OpenAI assistant", "Claude (Anthropic)"]
+  material_artifacts_affected: ["README.md", "data/", "scripts/prepare_course.py", "02_labs/00_diagnostic/worked_example.ipynb", "submission.yaml", "report/release_brief.md", "CONTRIBUTIONS.csv", ".gitignore", "AI_USE_LOG.md", "02_labs/", "scripts/lab_checks.py", "scripts/stage_release.py", "scripts/replay_forecast.py", "scripts/replay_inventory.py", "configs/", "evidence/development/", "artifacts/", "claims_evidence.csv", "scripts/controlled_rl_evaluator.py", "scripts/record_receipts.py", "scripts/check_submission.py", "data/README.md"]
+  declaration: "See AI_USE_LOG.md. Both students must review, rerun and be able to explain every retained result before tagging."
+
+declarations:
+  claim_count_3_to_6_and_required_roles_verified: true
+  empirical_claims_follow_the_two_strands_across_all_six_sessions: true
+  prior_evidence_is_frozen_and_traceable: true
+  replay_has_exactly_two_frozen_commands: true
+  replay_deviations_and_failures_are_disclosed: true
+  controlled_receipts_match_frozen_artifacts: null
+  no_end_to_end_forecast_RL_validation_is_claimed: true
+  all_results_trace_to_submitted_artifacts: true
+  data_use_is_authorised_and_documented: true
+  no_hidden_targets_seeds_secrets_or_personal_data: true
+  both_students_reviewed_this_manifest: null
